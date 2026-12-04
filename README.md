@@ -22,7 +22,7 @@
 
 ## Compatibility
 
-Click Current targets **GNOME Shell 46** and requires a mouse whose battery is reported by **UPower**. It was tested on Zorin OS with a Logitech G502 X LIGHTSPEED. Multiple mice and reconnection were also tested with a simulated UPower service.
+Click Current targets **GNOME Shell 46** and requires a mouse whose battery is reported by **UPower**. It was tested on Zorin OS with a Logitech G502 X LIGHTSPEED and in an isolated Ubuntu 24.04 LTS environment with simulated UPower devices. The extension uses the libraries provided by GNOME Shell and GJS.
 
 If you’re unsure whether your mouse is supported, run `upower -d` and look for its model under a device of type `mouse`.
 
