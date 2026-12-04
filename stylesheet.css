@@ -1,0 +1,74 @@
+/* SPDX-License-Identifier:GPL-2.0-or-later */
+
+.click-current-panel {
+    spacing: 4px;
+    font-weight: 600;
+    font-feature-settings: "tnum";
+}
+
+.click-current-panel-mark {
+    width: 18px;
+    height: 18px;
+}
+
+.click-current-header {
+    spacing: 7px;
+    padding: 8px 12px 10px;
+}
+
+.click-current-menu-mark {
+    width: 23px;
+    height: 23px;
+    color: #38ab91;
+}
+
+.click-current-brand {
+    font-weight: 700;
+    font-size: 1.12em;
+}
+
+.click-current-devices {
+    padding: 5px 12px 6px;
+    spacing: 12px;
+}
+
+.click-current-device {
+    min-width: 15.5em;
+    max-width: 22em;
+    spacing: 6px;
+    padding-bottom: 5px;
+}
+
+.click-current-model {
+    font-weight: 600;
+}
+
+.click-current-details {
+    spacing: 10px;
+}
+
+.click-current-value {
+    font-size: 1.5em;
+    font-weight: 700;
+    font-feature-settings: "tnum";
+}
+
+.click-current-state,
+.click-current-message {
+    font-size: 0.95em;
+}
+
+.click-current-bar {
+    height: 5px;
+    background-color: rgba(128, 128, 128, 0.23);
+    border-radius: 3px;
+    color: #29987f;
+}
+
+.click-current-bar.click-current-low {
+    color: #ba7c19;
+}
+
+.click-current-bar.click-current-critical {
+    color: #d45759;
+}
