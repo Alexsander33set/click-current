@@ -7,7 +7,7 @@ const UPOWER = 'org.freedesktop.UPower';
 const UPOWER_PATH = '/org/freedesktop/UPower';
 const DEVICE = `${UPOWER}.Device`;
 const PROPERTIES = 'org.freedesktop.DBus.Properties';
-const MOUSE = 5;
+const UPOWER_DEVICE_TYPE_MOUSE = 5;
 const COARSE_LEVELS = new Set([3, 4, 6, 7, 8]);
 const BATTERY_PROPERTIES = new Set([
     'Type', 'Model', 'IsPresent', 'State', 'Percentage', 'BatteryLevel',
@@ -15,7 +15,7 @@ const BATTERY_PROPERTIES = new Set([
 
 function mouseBattery(path, properties) {
     const read = name => properties[name]?.deepUnpack();
-    if (read('Type') !== MOUSE || read('IsPresent') === false)
+    if (read('Type') !== UPOWER_DEVICE_TYPE_MOUSE || read('IsPresent') === false)
         return null;
 
     const level = read('BatteryLevel');

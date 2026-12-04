@@ -1,0 +1,51 @@
+name: Bug report
+description: Report a battery reading, compatibility, or display problem.
+body:
+  - type: markdown
+    attributes:
+      value: This report is public. Please omit serial numbers and share only the relevant lines from UPower.
+  - type: input
+    id: system
+    attributes:
+      label: Linux distribution and version
+      placeholder: Ubuntu 24.04 LTS
+    validations:
+      required: true
+  - type: input
+    id: shell
+    attributes:
+      label: GNOME Shell version
+      description: Run `gnome-shell --version` to check.
+      placeholder: GNOME Shell 46.0
+    validations:
+      required: true
+  - type: input
+    id: extension-version
+    attributes:
+      label: Click Current version or commit
+      description: Include the version or commit if you know it.
+  - type: input
+    id: mouse
+    attributes:
+      label: Mouse model and connection
+      placeholder: Logitech G502 X LIGHTSPEED, USB receiver
+    validations:
+      required: true
+  - type: dropdown
+    id: upower
+    attributes:
+      label: Does UPower report a battery for this mouse?
+      description: Run `upower -d` and look for the mouse model and battery level.
+      options:
+        - "Yes"
+        - "No"
+        - "Not sure"
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened?
+      description: Describe what you expected, what you saw, and how to reproduce it.
+    validations:
+      required: true

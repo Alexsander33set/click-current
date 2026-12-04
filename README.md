@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="#install">Install from source</a> · <a href="#compatibility">Check compatibility</a> · <a href="https://github.com/Alexsander33set/click-current/issues">Report an issue</a>
+  <a href="#install">Install from source</a> · <a href="#compatibility">Check compatibility</a> · <a href="https://github.com/Alexsander33set/click-current/issues/new/choose">Report an issue</a>
 </p>
 
 ## What you get
@@ -45,9 +45,7 @@ Sign out and back in on Wayland so GNOME Shell discovers the extension. Then ena
 - [`extension.js`](extension.js) builds the panel indicator and menu and controls their lifetime.
 - [`stylesheet.css`](stylesheet.css) sets the layout and the charge bar colors.
 
-To report a problem, include your GNOME Shell version, mouse model, and whether UPower lists the mouse. Omit the serial number.
-
-Click Current was developed with AI assistance. Before submitting it to GNOME Extensions, the maintainer should read both JavaScript files and verify they can explain, debug, and maintain them. [GNOME extension review guidelines](https://gjs.guide/extensions/review-guidelines/review-guidelines.html#extensions-must-not-be-ai-generated)
+Use the [bug report form](https://github.com/Alexsander33set/click-current/issues/new/choose) for battery readings, compatibility, or display problems. The form asks for your system, mouse model, and whether UPower reports its battery.
 
 ## License
 
