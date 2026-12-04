@@ -1,4 +1,4 @@
-// SPDX-License-Identifier:GPL-2.0-or-later
+// SPDX-License-Identifier: GPL-2.0-or-later
 // Generated with AI for personal use.
 // Do NOT upload to extensions.gnome.org (EGO) unless you understand JavaScript
 // and can maintain this code.
@@ -41,10 +41,10 @@ function chargeLabel(battery) {
     }
 }
 
-function chargeBand(battery) {
-    if (battery.level === 4 || battery.percentage !== null && battery.percentage <= 10)
+function chargeBand(percentage) {
+    if (percentage <= 10)
         return 'critical';
-    if (battery.level === 3 || battery.percentage !== null && battery.percentage <= 25)
+    if (percentage <= 25)
         return 'low';
     return 'normal';
 }
@@ -85,9 +85,9 @@ function mouseMark(styleClass) {
     return mark;
 }
 
-function chargeBar(battery) {
+function chargeBar(percentage) {
     const bar = new St.DrawingArea({
-        style_class: `click-current-bar click-current-${chargeBand(battery)}`,
+        style_class: `click-current-bar click-current-${chargeBand(percentage)}`,
         x_expand: true,
     });
     bar.connect('repaint', area => {
@@ -103,8 +103,8 @@ function chargeBar(battery) {
         context.moveTo(radius, radius);
         context.lineTo(width - radius, radius);
         context.stroke();
-        if (battery.percentage > 0) {
-            const length = (width - height) * battery.percentage / 100;
+        if (percentage > 0) {
+            const length = (width - height) * percentage / 100;
             const start = area.get_text_direction() === Clutter.TextDirection.RTL
                 ? width - radius : radius;
             const end = start === radius ? start + length : start - length;
@@ -228,7 +228,7 @@ export default class ClickCurrent extends Extension {
         }));
         body.add_child(details);
         if (battery.percentage !== null)
-            body.add_child(chargeBar(battery));
+            body.add_child(chargeBar(battery.percentage));
         return body;
     }
 }

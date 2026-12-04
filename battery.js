@@ -1,4 +1,4 @@
-// SPDX-License-Identifier:GPL-2.0-or-later
+// SPDX-License-Identifier: GPL-2.0-or-later
 
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -34,14 +34,15 @@ function mouseBattery(path, properties) {
 
 function compareBatteries(first, second) {
     const byPercentage = (first.percentage ?? Infinity) - (second.percentage ?? Infinity);
-    return byPercentage || first.model.localeCompare(second.model) ||
+    const byLevelAvailability = Number(first.level === null) - Number(second.level === null);
+    return byPercentage || byLevelAvailability || first.model.localeCompare(second.model) ||
         first.path.localeCompare(second.path);
 }
 
 export class BatteryMonitor {
     constructor(publish) {
         this._publish = publish;
-        this._bus = Gio.DBus.system;
+        this._bus = null;
         this._cancel = new Gio.Cancellable();
         this._signals = [];
         this._ownerWatch = 0;
@@ -52,6 +53,27 @@ export class BatteryMonitor {
     }
 
     start() {
+        this._poll = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 60, () => {
+            this.refresh();
+            return GLib.SOURCE_CONTINUE;
+        });
+        this.refresh();
+    }
+
+    async _connect() {
+        const bus = await new Promise((resolve, reject) => {
+            Gio.bus_get(Gio.BusType.SYSTEM, this._cancel, (_source, result) => {
+                try {
+                    resolve(Gio.bus_get_finish(result));
+                } catch (error) {
+                    reject(error);
+                }
+            });
+        });
+        if (this._cancel.is_cancelled())
+            return;
+
+        this._bus = bus;
         for (const member of ['DeviceAdded', 'DeviceRemoved']) {
             this._signals.push(this._bus.signal_subscribe(
                 UPOWER, UPOWER, member, UPOWER_PATH, null,
@@ -69,10 +91,6 @@ export class BatteryMonitor {
         this._ownerWatch = Gio.bus_watch_name_on_connection(
             this._bus, UPOWER, Gio.BusNameWatcherFlags.NONE,
             () => this.refresh(), () => this.refresh());
-        this._poll = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 60, () => {
-            this.refresh();
-            return GLib.SOURCE_CONTINUE;
-        });
     }
 
     stop() {
@@ -93,10 +111,11 @@ export class BatteryMonitor {
             GLib.Source.remove(this._debounce);
             this._debounce = 0;
         }
+        this._bus = null;
     }
 
     _scheduleRefresh() {
-        if (this._debounce)
+        if (this._debounce || this._cancel.is_cancelled())
             return;
 
         this._debounce = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 150, () => {
@@ -133,6 +152,10 @@ export class BatteryMonitor {
     async _read() {
         let paths;
         try {
+            if (!this._bus)
+                await this._connect();
+            if (this._cancel.is_cancelled())
+                return {available: false, devices: []};
             [paths] = await this._call(UPOWER_PATH, UPOWER, 'EnumerateDevices', null);
         } catch {
             return {available: false, devices: []};
