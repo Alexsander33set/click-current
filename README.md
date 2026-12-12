@@ -7,11 +7,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/click-current.png" width="360" alt="Click Current showing a Logitech G502 X LIGHTSPEED at 95% and discharging">
+  <strong><a href="https://github.com/Alexsander33set/click-current/releases/latest">Download the extension ZIP</a></strong> · <a href="#install">Install</a> · <a href="#compatibility">Compatibility</a> · <a href="https://github.com/Alexsander33set/click-current/issues/new/choose">Support</a>
 </p>
 
 <p align="center">
-  <a href="#install">Install from source</a> · <a href="#compatibility">Check compatibility</a> · <a href="https://github.com/Alexsander33set/click-current/issues/new/choose">Report an issue</a>
+  <img src="docs/click-current.png" width="360" alt="Click Current showing a Logitech G502 X LIGHTSPEED at 95% and discharging">
 </p>
 
 ## What you get
@@ -28,16 +28,29 @@ If you’re unsure whether your mouse is supported, run `upower -d` and look for
 
 ## Install
 
-Clone the repository and build the bundle.
+1. On the [latest GitHub release](https://github.com/Alexsander33set/click-current/releases/latest), download the `.shell-extension.zip` under **Assets**.
+2. In your download folder, run:
+
+   ```sh
+   gnome-extensions install click-current@alexsander33set.github.io.shell-extension.zip
+   ```
+
+3. On Wayland, sign out and back in. Enable **Click Current** in the Extensions app.
+
+You can follow the [submission on GNOME Extensions](https://extensions.gnome.org/review/79483).
+
+<details>
+<summary>Build from source</summary>
 
 ```sh
 git clone https://github.com/Alexsander33set/click-current.git
 cd click-current
 gnome-extensions pack --extra-source=battery.js --extra-source=COPYING
-gnome-extensions install click-current@alexsander33set.github.io.shell-extension.zip
 ```
 
-Sign out and back in on Wayland so GNOME Shell discovers the extension. Then enable **Click Current** in the Extensions app.
+Install the generated ZIP with the command above.
+
+</details>
 
 ## Source and support
 
