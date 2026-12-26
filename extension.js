@@ -160,6 +160,8 @@ export default class ClickCurrent extends Extension {
             this._indicator.menu.disconnect(this._menuSignal);
             this._menuSignal = 0;
         }
+        this._label?.destroy();
+        this._devices?.destroy();
         this._indicator?.destroy();
         this._indicator = null;
         this._label = null;
