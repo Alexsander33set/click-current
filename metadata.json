@@ -3,6 +3,7 @@
     "name": "Click Current",
     "description": "See your wireless mouse battery in the top bar. Open the menu to check charge status and refresh the reading. Supports mice whose batteries are reported by UPower. If several mice report a percentage, the panel shows the lowest one.",
     "shell-version": ["46"],
+    "version-name": "v3",
     "url": "https://github.com/Alexsander33set/click-current",
     "gettext-domain": "click-current@alexsander33set.github.io"
 }

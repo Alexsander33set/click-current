@@ -37,7 +37,7 @@ If you’re unsure whether your mouse is supported, run `upower -d` and look for
 
 3. On Wayland, sign out and back in. Enable **Click Current** in the Extensions app.
 
-You can follow the [submission on GNOME Extensions](https://extensions.gnome.org/review/79483).
+You can follow the [original v1 submission on GNOME Extensions](https://extensions.gnome.org/review/79483).
 
 <details>
 <summary>Build from source</summary>
