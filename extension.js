@@ -142,7 +142,13 @@ export default class ClickCurrent extends Extension {
         });
         section.box.add_child(this._devices);
         menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-        menu.addAction(_('Refresh battery'), () => this._monitor.refresh(), 'view-refresh-symbolic');
+        const refresh = menu.addAction(_('Refresh battery'),
+            () => this._monitor.refresh(), 'view-refresh-symbolic');
+        // Hover gives menu items keyboard focus, which some themes keep highlighting.
+        refresh.connect('notify::hover', () => {
+            if (!refresh.hover && refresh.has_key_focus() && menu.isOpen)
+                menu.actor.grab_key_focus();
+        });
         this._menuSignal = menu.connect('open-state-changed', (_menu, open) => {
             if (open)
                 this._monitor.refresh();
