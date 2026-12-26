@@ -18,7 +18,7 @@
 
 - **Battery level in the top bar.** See a percentage when your mouse reports one, or a level such as **Low** when that’s all the device provides.
 - **One menu for your mice.** Check each mouse’s battery and charging status. With multiple percentage readings, the top bar shows the lowest one.
-- **Updates as you use it.** The indicator follows UPower events, with a periodic check as a fallback. Use **Refresh battery** to reread the latest value available from UPower.
+- **Updates as you use it.** The indicator follows UPower events without periodic polling. It also checks on startup, after resume and when you open the menu. Failed reads are retried once. Use **Refresh battery** to reread the latest value available from UPower.
 
 ## Compatibility
 
@@ -49,6 +49,8 @@ gnome-extensions pack --extra-source=battery.js --extra-source=COPYING
 ```
 
 Install the generated ZIP with the command above.
+
+Run `sh tests/run.sh --idle` to test simulated mice and service failures on a private D-Bus, including 66 seconds without battery changes.
 
 </details>
 

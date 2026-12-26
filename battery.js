@@ -46,17 +46,13 @@ export class BatteryMonitor {
         this._cancel = new Gio.Cancellable();
         this._signals = [];
         this._ownerWatch = 0;
-        this._poll = 0;
+        this._retry = 0;
         this._debounce = 0;
         this._reading = false;
         this._queued = false;
     }
 
     start() {
-        this._poll = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 60, () => {
-            this.refresh();
-            return GLib.SOURCE_CONTINUE;
-        });
         this.refresh();
     }
 
@@ -74,6 +70,14 @@ export class BatteryMonitor {
             return;
 
         this._bus = bus;
+        this._signals.push(bus.signal_subscribe(
+            'org.freedesktop.login1', 'org.freedesktop.login1.Manager',
+            'PrepareForSleep', '/org/freedesktop/login1', null, Gio.DBusSignalFlags.NONE,
+            (_bus, _sender, _path, _interface, _signal, parameters) => {
+                const [sleeping] = parameters.deepUnpack();
+                if (!sleeping)
+                    this._scheduleRefresh();
+            }));
         for (const member of ['DeviceAdded', 'DeviceRemoved']) {
             this._signals.push(this._bus.signal_subscribe(
                 UPOWER, UPOWER, member, UPOWER_PATH, null,
@@ -103,9 +107,9 @@ export class BatteryMonitor {
             Gio.bus_unwatch_name(this._ownerWatch);
             this._ownerWatch = 0;
         }
-        if (this._poll) {
-            GLib.Source.remove(this._poll);
-            this._poll = 0;
+        if (this._retry) {
+            GLib.Source.remove(this._retry);
+            this._retry = 0;
         }
         if (this._debounce) {
             GLib.Source.remove(this._debounce);
@@ -125,9 +129,13 @@ export class BatteryMonitor {
         });
     }
 
-    async refresh() {
+    async refresh(retry = true) {
         if (this._cancel.is_cancelled())
             return;
+        if (this._retry) {
+            GLib.Source.remove(this._retry);
+            this._retry = 0;
+        }
         if (this._reading) {
             this._queued = true;
             return;
@@ -137,7 +145,17 @@ export class BatteryMonitor {
         try {
             do {
                 this._queued = false;
-                const result = await this._read();
+                const {failed, ...result} = await this._read();
+                if (this._queued)
+                    retry = true;
+                else if (retry && failed && !this._cancel.is_cancelled()) {
+                    // Retry a transient failure once, even if no further signal arrives.
+                    this._retry = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 3, () => {
+                        this._retry = 0;
+                        this.refresh(false);
+                        return GLib.SOURCE_REMOVE;
+                    });
+                }
                 if (!this._queued && !this._cancel.is_cancelled())
                     this._publish(result);
             } while (this._queued && !this._cancel.is_cancelled());
@@ -155,12 +173,13 @@ export class BatteryMonitor {
             if (!this._bus)
                 await this._connect();
             if (this._cancel.is_cancelled())
-                return {available: false, devices: []};
+                return {available: false, devices: [], failed: true};
             [paths] = await this._call(UPOWER_PATH, UPOWER, 'EnumerateDevices', null);
         } catch {
-            return {available: false, devices: []};
+            return {available: false, devices: [], failed: true};
         }
 
+        let failed = false;
         const devices = await Promise.all(paths.map(async path => {
             const parameters = new GLib.Variant('(s)', [DEVICE]);
             let properties;
@@ -168,11 +187,12 @@ export class BatteryMonitor {
                 [properties] = await this._call(path, PROPERTIES, 'GetAll', parameters);
             } catch {
                 // A peripheral can disappear between enumeration and the property read.
+                failed = true;
                 return null;
             }
             return mouseBattery(path, properties);
         }));
-        return {available: true, devices: devices.filter(Boolean).sort(compareBatteries)};
+        return {available: true, failed, devices: devices.filter(Boolean).sort(compareBatteries)};
     }
 
     _call(path, iface, method, parameters) {
