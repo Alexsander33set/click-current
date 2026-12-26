@@ -145,10 +145,10 @@ export default class ClickCurrent extends Extension {
         const refresh = menu.addAction(_('Refresh battery'),
             () => this._monitor.refresh(), 'view-refresh-symbolic');
         // Hover gives menu items keyboard focus, which some themes keep highlighting.
-        refresh.connect('notify::hover', () => {
+        refresh.connectObject('notify::hover', () => {
             if (!refresh.hover && refresh.has_key_focus() && menu.isOpen)
                 menu.actor.grab_key_focus();
-        });
+        }, this._indicator);
         this._menuSignal = menu.connect('open-state-changed', (_menu, open) => {
             if (open)
                 this._monitor.refresh();
